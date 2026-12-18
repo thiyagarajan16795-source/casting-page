@@ -651,6 +651,9 @@ src="https://www.facebook.com/tr?id=2252974575645660&ev=PageView&noscript=1"
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
+        if (typeof fbq === 'function') {
+  fbq('track', 'Lead');
+}
 
         const records = JSON.parse(localStorage.getItem('velan_casting_records') || '{}');
         records[whatsapp] = { refId, last3, password, fullName, role, age, gender, district, status: 'விண்ணப்பம் பெறப்பட்டது (Submitted)' };
