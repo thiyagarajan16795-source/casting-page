@@ -163,7 +163,7 @@
     .vip-photo { width: 112px; height: 112px; object-fit: cover; border-radius: 12px; border: 2.5px solid var(--gold-main); margin: 10px auto; display: none; }
     .vip-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgba(243, 210, 122, 0.16); border: 1px solid var(--gold-main); color: var(--gold-light); font-family: 'Cinzel', serif; font-size: 0.72rem; letter-spacing: 1.5px; }
     .login-access-box { background: rgba(243, 210, 122, 0.12); border: 1.5px solid var(--gold-main); border-radius: 12px; padding: 14px; margin: 14px 0; text-align: center; }
-    .cred-line { font-family: 'Montserrat', sans-serif; font-size: 1.25rem; font-weight: 700; color: var(--gold-light); letter-spacing: 1.5px; margin: 6px 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .cred-line { font-family: 'Montserrat', sans-serif; font-size: 1.15rem; font-weight: 700; color: var(--gold-light); letter-spacing: 1px; margin: 6px 0; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; word-break: break-word; }
     .copy-chip { background: rgba(243,210,122,0.2); border: 1px solid var(--gold-main); color: var(--gold-light); border-radius: 6px; padding: 2px 8px; font-size: 0.72rem; cursor: pointer; font-family: 'Montserrat', sans-serif; }
     .vip-status { display: inline-block; margin-top: 8px; padding: 6px 14px; border-radius: 8px; background: rgba(74, 222, 128, 0.15); border: 1px solid rgba(74, 222, 128, 0.5); color: #86efac; font-weight: 700; font-size: 0.9rem; }
 
@@ -219,7 +219,7 @@
         <div class="login-access-box">
           <div style="font-size:0.86rem; color:#FFF3C4; margin-bottom:4px;">🔐 உங்கள் தனிப்பட்ட Login Access (இதை பத்திரமாக சேமிக்கவும்)</div>
           <div class="cred-line">
-            <span id="vipRefId">VELAN-0000</span>
+            <span id="vipRefId">VELAN-000</span>
             <button type="button" class="copy-chip no-print" onclick="copyText('vipRefId')">COPY</button>
           </div>
           <div class="cred-line" style="font-size:1.15rem; color:#F3D27A;">
@@ -395,7 +395,7 @@
         </div>
         <div class="form-group">
           <label for="loginLast3">2. ID கடைசி 3 நம்பர்</label>
-          <input type="tel" id="loginLast3" maxlength="3" placeholder="எ.கா: 766" />
+          <input type="tel" id="loginLast3" maxlength="3" placeholder="எ.கா: 742" />
         </div>
         <div class="form-group">
           <label for="loginName">3. உங்கள் முழுப் பெயர் (Exact)</label>
@@ -605,9 +605,11 @@
         return;
       }
 
+      // Random 3-Digit PIN & 5-Digit Password
       const last3 = String(Math.floor(100 + Math.random() * 900));
       const password = String(Math.floor(10000 + Math.random() * 90000));
-      const refId = `VELAN-${whatsapp.slice(-4)}-${last3}`;
+      const safeName = fullName.replace(/[\\/:*?"<>|]/g, '').trim();
+      const refId = `VELAN-${safeName}-${last3}`;
 
       submitBtn.disabled = true;
       submitBtn.textContent = 'சமர்ப்பிக்கப்படுகிறது...';
@@ -620,7 +622,7 @@
         const videoFile = refVideoInput.files[0];
 
         const payload = {
-          refId, password, fullName, age: String(age), whatsapp, district, email, role, gender, experience, prevProject, skills,
+          refId, last3, password, fullName, age: String(age), whatsapp, district, email, role, gender, experience, prevProject, skills,
           makeupFreePhoto: makeupFile ? await fileToBase64(makeupFile) : null,
           otherPhotos: await Promise.all(otherFiles.map(fileToBase64)),
           refVideo: (videoFile && videoFile.size <= 50*1024*1024) ? await fileToBase64(videoFile) : null,
