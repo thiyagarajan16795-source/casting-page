@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VELAN ADMIN VIEWER</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0b0e;
+      --card: #141419;
+      --border: #262630;
+      --gold: #d4af37;
+      --gold-dim: #a88825;
+      --text: #f3f3f5;
+      --muted: #9a9aa6;
+      --crimson: #8b1e24;
+      --ok: #2ecc71;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Montserrat', 'Noto Sans Tamil', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* PIN Screen */
+    #pinScreen {
+      position: fixed; inset: 0; background: radial-gradient(circle at top, #1d1414, #0b0b0e 70%);
+      display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 999;
+    }
+    .pin-box {
+      width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--gold-dim);
+      border-radius: 14px; padding: 28px 22px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+    }
+    .pin-box h1 { color: var(--gold); font-size: 20px; letter-spacing: 1px; margin-bottom: 6px; }
+    .pin-box p { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+    .pin-box input {
+      width: 100%; padding: 12px; font-size: 22px; letter-spacing: 8px; text-align: center;
+      border-radius: 8px; border: 1px solid var(--border); background: #0e0e12; color: var(--text); margin-bottom: 14px;
+    }
+    .btn {
+      background: linear-gradient(135deg, var(--gold), #b89128); color: #111; border: none;
+      padding: 11px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-outline {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+      padding: 9px 14px; border-radius: 8px; cursor: pointer; font-size: 13px;
+    }
+    .btn-wa { background: #1ea853; color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block; }
+    .btn-call { background: #2b59c3; color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block; }
+    .btn-drive { background: var(--crimson); color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block; }
+    .err { color: #ff6b6b; font-size: 12px; margin-top: 8px; min-height: 16px; }
+
+    /* Main App */
+    #app { display: none; padding: 16px; max-width: 1100px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+    }
+    header h2 { color: var(--gold); font-size: 18px; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    }
+    .stat-card .label { color: var(--muted); font-size: 12px; }
+    .stat-card .val { font-size: 22px; font-weight: 700; color: var(--gold); margin-top: 4px; }
+
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .toolbar input {
+      flex: 1; min-width: 200px; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .card h3 { font-size: 16px; color: var(--gold); }
+    .meta { font-size: 13px; color: var(--muted); line-height: 1.5; word-break: break-word; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .empty { text-align: center; padding: 40px 20px; color: var(--muted); border: 1px dashed var(--border); border-radius: 12px; }
+
+    /* Settings Modal */
+    #settingsModal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      align-items: center; justify-content: center; padding: 16px; z-index: 1000;
+    }
+    .modal-box {
+      width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--gold-dim);
+      border-radius: 12px; padding: 20px;
+    }
+    .modal-box h3 { color: var(--gold); margin-bottom: 12px; }
+    .modal-box label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+    .modal-box input {
+      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0e0e12; color: var(--text); font-size: 13px;
+    }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+
+  <!-- PIN Lock -->
+  <div id="pinScreen">
+    <div class="pin-box">
+      <h1>VELAN ADMIN VIEWER</h1>
+      <p>Enter PIN to access audition applications</p>
+      <input type="password" id="pinInput" maxlength="8" inputmode="numeric" placeholder="••••" />
+      <br />
+      <button class="btn" onclick="unlock()">Unlock</button>
+      <div class="err" id="pinErr"></div>
+    </div>
+  </div>
+
+  <!-- Main Dashboard -->
+  <div id="app">
+    <header>
+      <div>
+        <h2>VELAN TV — Audition Admin</h2>
+        <div style="font-size:12px;color:var(--muted);">admin.velantv.online</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-outline" onclick="loadApplications()">↻ Refresh</button>
+        <button class="btn-outline" onclick="openSettings()">⚙️ Settings</button>
+        <button class="btn-outline" onclick="lockApp()">🔒 Lock</button>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="label">Total Applications</div>
+        <div class="val" id="totalCount">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Connection Status</div>
+        <div class="val" id="connStatus" style="font-size:14px;color:var(--ok);">Ready</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="Search by name, phone, city, role..." oninput="renderCards()" />
+    </div>
+
+    <div id="listArea" class="grid"></div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal">
+    <div class="modal-box">
+      <h3>⚙️ Admin Settings</h3>
+      <label>Google Apps Script Web App URL</label>
+      <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      <label>Change Admin PIN (optional)</label>
+      <input type="password" id="newPinInput" maxlength="8" inputmode="numeric" placeholder="Leave blank to keep current PIN" />
+      <div class="modal-footer">
+        <button class="btn-outline" onclick="closeSettings()">Cancel</button>
+        <button class="btn" onclick="saveSettings()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_PIN = '9345';
+    const PIN_KEY = 'velan_admin_pin';
+    const URL_KEY = 'velan_apps_script_url';
+    let allRecords = [];
+
+    function getPin() {
+      return localStorage.getItem(PIN_KEY) || DEFAULT_PIN;
+    }
+
+    function unlock() {
+      const val = document.getElementById('pinInput').value.trim();
+      if (val === getPin()) {
+        document.getElementById('pinScreen').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        document.getElementById('pinErr').textContent = '';
+        loadApplications();
+      } else {
+        document.getElementById('pinErr').textContent = 'Incorrect PIN. Try again.';
+      }
+    }
+
+    document.getElementById('pinInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') unlock();
+    });
+
+    function lockApp() {
+      document.getElementById('app').style.display = 'none';
+      document.getElementById('pinScreen').style.display = 'flex';
+      document.getElementById('pinInput').value = '';
+    }
+
+    function openSettings() {
+      document.getElementById('scriptUrlInput').value = localStorage.getItem(URL_KEY) || '';
+      document.getElementById('newPinInput').value = '';
+      document.getElementById('settingsModal').style.display = 'flex';
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsModal').style.display = 'none';
+    }
+
+    function saveSettings() {
+      const url = document.getElementById('scriptUrlInput').value.trim();
+      const newPin = document.getElementById('newPinInput').value.trim();
+      if (url) localStorage.setItem(URL_KEY, url);
+      if (newPin && newPin.length >= 4) localStorage.setItem(PIN_KEY, newPin);
+      closeSettings();
+      loadApplications();
+    }
+
+    async function loadApplications() {
+      const listArea = document.getElementById('listArea');
+      const statusEl = document.getElementById('connStatus');
+      const url = localStorage.getItem(URL_KEY) || '';
+
+      if (!url) {
+        statusEl.textContent = 'Set URL';
+        statusEl.style.color = '#f59e0b';
+        listArea.className = '';
+        listArea.innerHTML = `<div class="empty">Click <b>⚙️ Settings</b> and paste your Google Apps Script Web App URL (from your audition form) to load live applications.</div>`;
+        document.getElementById('totalCount').textContent = '0';
+        return;
+      }
+
+      statusEl.textContent = 'Loading...';
+      statusEl.style.color = '#f59e0b';
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        allRecords = Array.isArray(data) ? data : (data.data || data.rows || data.records || []);
+        statusEl.textContent = 'Connected';
+        statusEl.style.color = '#2ecc71';
+        renderCards();
+      } catch (err) {
+        statusEl.textContent = 'Error';
+        statusEl.style.color = '#ff6b6b';
+        listArea.className = '';
+        listArea.innerHTML = `<div class="empty">Could not load applications. Check your Apps Script URL in <b>⚙️ Settings</b> and ensure it is deployed as <b>Anyone</b> with a <code>doGet()</code> handler returning JSON.</div>`;
+      }
+    }
+
+    function cleanPhone(p) {
+      return String(p || '').replace(/[^0-9]/g, '');
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function renderCards() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const listArea = document.getElementById('listArea');
+      const filtered = allRecords.filter(r => JSON.stringify(r).toLowerCase().includes(q));
+      document.getElementById('totalCount').textContent = filtered.length;
+
+      if (!filtered.length) {
+        listArea.className = '';
+        listArea.innerHTML = `<div class="empty">No applications found.</div>`;
+        return;
+      }
+
+      listArea.className = 'grid';
+      listArea.innerHTML = filtered.map(r => {
+        const name = r.name || r.Name || r.fullName || 'Applicant';
+        const phone = r.phone || r.Phone || r.mobile || r.Mobile || '';
+        const digits = cleanPhone(phone);
+        const waNum = digits.length === 10 ? '91' + digits : digits;
+        const city = r.city || r.City || r.location || '';
+        const role = r.role || r.Role || r.category || r.Category || '';
+        const age = r.age || r.Age || '';
+        const media = r.photo || r.video || r.driveLink || r.link || r.Link || r.url || '';
+
+        return `
+          <div class="card">
+            <h3>${escapeHtml(name)}</h3>
+            <div class="meta">
+              ${phone ? `📞 ${escapeHtml(phone)}<br/>` : ''}
+              ${age ? `Age: ${escapeHtml(age)} &nbsp; ` : ''}${city ? `📍 ${escapeHtml(city)}<br/>` : ''}
+              ${role ? `Role: ${escapeHtml(role)}<br/>` : ''}
+            </div>
+            <div class="actions">
+              ${digits ? `<a class="btn-call" href="tel:${digits}">Call</a>` : ''}
+              ${waNum ? `<a class="btn-wa" href="https://wa.me/${waNum}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+              ${media && String(media).startsWith('http') ? `<a class="btn-drive" href="${escapeHtml(media)}" target="_blank" rel="noopener">View File</a>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
