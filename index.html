@@ -247,7 +247,7 @@
         </div>
       </div>
 
-      <!-- Save as Image / PDF & Chat Request Buttons (Outside captured card so clean image saves) -->
+      <!-- Save as Image / PDF & Chat Request Buttons -->
       <div class="btn-row no-print">
         <button type="button" class="btn-gold" onclick="savePassAsImage()">🖼️ படமாக சேமிக்க (Save Image)</button>
         <button type="button" class="btn-gold" onclick="window.print()">📄 PDF சேமிக்க (Save PDF)</button>
@@ -423,7 +423,7 @@
   <footer>© 2026 VELAN TV ORIGINALS &bull; வேலன் நிறுவனம். All rights reserved.</footer>
 
   <script>
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxXW8kM6nSYWDi29p9dZY6sIachwsT1022fHE1VocjUckHFUtwDZZC0bkVqU3U-wHmq/exec';
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxXW8kM6nSYWDi29p9dZY6sIachwsT1022fHE1VocjUckHFUtwDZZCObkVqU3U-whmq/exec';
     const MAX_VIDEO_BYTES = 2 * 1024 * 1024 * 1024;
     let soundOn = true;
     let audioCtx = null;
@@ -593,6 +593,14 @@
 
       if (!fullName || !ageVal || isNaN(age) || age < 1 || whatsapp.length !== 10 || !district || !email || !role || !gender) {
         msgBox.textContent = 'அனைத்து கட்டாய விவரங்களையும் (பெயர், வயது, பாலினம், 10 இலக்க எண்) சரியாக நிரப்பவும்.';
+        msgBox.className = 'msg-box error';
+        return;
+      }
+
+      // Duplicate Phone Number Check
+      const existingRecords = JSON.parse(localStorage.getItem('velan_casting_records') || '{}');
+      if (existingRecords[whatsapp]) {
+        msgBox.textContent = 'Your application is already submitted';
         msgBox.className = 'msg-box error';
         return;
       }
